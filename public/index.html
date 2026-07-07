@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Chess Arena Pro — ألعاب احترافية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ═══════ LOADING SCREEN ═══════ -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-bg-pieces">
+      <span class="lp">♚</span><span class="lp">♛</span><span class="lp">♜</span>
+      <span class="lp">♝</span><span class="lp">♞</span><span class="lp">♟</span>
+    </div>
+    <div class="loading-content">
+      <div class="loading-logo">
+        <span class="logo-icon">⚔</span>
+        <h1 class="logo-text">CHESS ARENA</h1>
+        <div class="logo-subtitle">PRO</div>
+      </div>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar" id="loadingBar"></div>
+      </div>
+      <div class="loading-percent" id="loadingPercent">0%</div>
+      <div class="loading-status" id="loadingStatus">جاري التحميل…</div>
+    </div>
+  </div>
+
+  <!-- ═══════ AUTH SCREEN ═══════ -->
+  <div id="authScreen" class="auth-screen hidden">
+    <div class="auth-bg-grid"></div>
+    <div class="auth-bg-glow"></div>
+    <div class="auth-pieces">
+      <span class="ap" style="--d:0s">♔</span>
+      <span class="ap" style="--d:2s">♕</span>
+      <span class="ap" style="--d:4s">♖</span>
+      <span class="ap" style="--d:1s">♗</span>
+      <span class="ap" style="--d:3s">♘</span>
+      <span class="ap" style="--d:5s">♙</span>
+    </div>
+    <div class="auth-container">
+      <div class="auth-logo">
+        <span class="auth-logo-icon">⚔</span>
+        <h1>CHESS ARENA</h1>
+        <span class="auth-logo-badge">PRO</span>
+      </div>
+      <div class="auth-card glass">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-tab="login">تسجيل الدخول</button>
+          <button class="auth-tab" data-tab="register">حساب جديد</button>
+        </div>
+        <div class="auth-form" id="loginForm">
+          <div class="input-group">
+            <span class="input-icon">👤</span>
+            <input id="loginUser" type="text" placeholder="اسم المستخدم" autocomplete="username" />
+          </div>
+          <div class="input-group">
+            <span class="input-icon">🔒</span>
+            <input id="loginPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
+            <button class="input-toggle" onclick="togglePassword(this)">👁</button>
+          </div>
+          <div class="auth-error" id="loginError"></div>
+          <button class="auth-btn" id="loginBtn">
+            <span class="btn-text">دخول</span>
+            <span class="btn-loader hidden"></span>
+          </button>
+        </div>
+        <div class="auth-form hidden" id="registerForm">
+          <div class="input-group">
+            <span class="input-icon">👤</span>
+            <input id="registerUser" type="text" placeholder="اسم المستخدم الجديد" autocomplete="username" />
+          </div>
+          <div class="input-group">
+            <span class="input-icon">🔒</span>
+            <input id="registerPass" type="password" placeholder="كلمة المرور" autocomplete="new-password" />
+            <button class="input-toggle" onclick="togglePassword(this)">👁</button>
+          </div>
+          <div class="auth-error" id="registerError"></div>
+          <button class="auth-btn" id="registerBtn">
+            <span class="btn-text">إنشاء حساب</span>
+            <span class="btn-loader hidden"></span>
+          </button>
+        </div>
+      </div>
+      <div class="auth-footer">لعبة شطرنج احترافية • أونلاين • ذكاء اصطناعي • أصحاب</div>
+    </div>
+  </div>
+
+  <!-- ═══════ MAIN LOBBY ═══════ -->
+  <div id="lobbyScreen" class="lobby-screen hidden">
+    <header class="lobby-header glass">
+      <div class="lobby-brand">
+        <span class="brand-icon">⚔</span>
+        <span class="brand-name">Chess Arena</span>
+      </div>
+      <div class="lobby-user">
+        <div class="user-stats">
+          <span class="stat-chip">🏆 <b id="userWins">0</b></span>
+          <span class="stat-chip">⭐ <b id="userElo">1200</b></span>
+          <span class="stat-chip">📊 <b id="userLevel">1</b></span>
+        </div>
+        <button class="user-avatar" id="profileBtn"><span id="userAvatar">♞</span></button>
+        <button class="logout-btn" id="logoutBtn">خروج</button>
+      </div>
+    </header>
+
+    <div class="lobby-content">
+      <h2 class="lobby-title">اختر طريقة اللعب</h2>
+      <div class="mode-grid">
+        <button class="mode-card glass" data-mode="local">
+          <div class="mode-icon">📱</div>
+          <h3>لعب محلي</h3>
+          <p>لاعبان على نفس الجهاز</p>
+        </button>
+        <button class="mode-card glass" data-mode="online">
+          <div class="mode-icon">🌐</div>
+          <h3>لعب أونلاين</h3>
+          <p>غرف + كود + أصحاب</p>
+        </button>
+        <button class="mode-card glass" data-mode="random">
+          <div class="mode-icon">🎲</div>
+          <h3>مباراة عشوائية</h3>
+          <p>ابحث عن لاعب</p>
+        </button>
+        <button class="mode-card glass" data-mode="ai">
+          <div class="mode-icon">🤖</div>
+          <h3>ضد الذكاء الاصطناعي</h3>
+          <p>4 مستويات صعوبة</p>
+        </button>
+      </div>
+
+      <div class="lobby-secondary">
+        <button class="secondary-card glass" id="leaderboardBtn">
+          <span>🏆</span><div><b>المتصدرون</b><small>أفضل اللاعبين</small></div>
+        </button>
+        <button class="secondary-card glass" id="historyBtn">
+          <span>📜</span><div><b>سجل مبارياتي</b><small>آخر النتائج</small></div>
+        </button>
+        <button class="secondary-card glass" id="friendsBtn">
+          <span>👥</span><div><b>أصدقائي</b><small>الحالة والدعوات</small></div>
+        </button>
+        <button class="secondary-card glass" id="achievementsBtn">
+          <span>🎖️</span><div><b>الإنجازات</b><small>أوسمتك</small></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Game selection for modes -->
+    <div id="gameSelectPanel" class="game-select-panel hidden">
+      <div class="panel-overlay" onclick="closeGameSelect()"></div>
+      <div class="panel-card glass">
+        <h3 id="gameSelectTitle">اختر اللعبة</h3>
+        <div class="game-select-grid">
+          <button class="gs-btn selected" data-game="chess">♟ شطرنج</button>
+          <button class="gs-btn" data-game="ludo">🎲 لودو</button>
+          <button class="gs-btn" data-game="jackaroo">🃏 جاكارو</button>
+          <button class="gs-btn" data-game="warhex">⬡ Warhex</button>
+          <button class="gs-btn" data-game="connect4">🔴 Connect 4</button>
+        </div>
+        <div id="aiDifficultyPanel" class="ai-difficulty hidden">
+          <h4>مستوى الصعوبة</h4>
+          <div class="difficulty-grid">
+            <button class="diff-btn" data-diff="easy">🟢 سهل</button>
+            <button class="diff-btn" data-diff="medium">🟡 متوسط</button>
+            <button class="diff-btn" data-diff="hard">🟠 صعب</button>
+            <button class="diff-btn" data-diff="expert">🔴 خبير</button>
+          </div>
+        </div>
+        <div id="onlinePanel" class="online-panel hidden">
+          <div class="room-actions">
+            <input id="roomNameInput" placeholder="اسم الغرفة" />
+            <button id="createRoomBtn" class="auth-btn">إنشاء</button>
+          </div>
+          <div class="room-actions">
+            <input id="roomCodeInput" placeholder="كود الغرفة" />
+            <button id="joinRoomBtn" class="auth-btn">انضمام</button>
+          </div>
+        </div>
+        <button class="panel-close" onclick="closeGameSelect()">إلغاء</button>
+      </div>
+    </div>
+
+    <!-- Matchmaking search overlay -->
+    <div id="matchmakingOverlay" class="matchmaking-overlay hidden">
+      <div class="mm-content glass">
+        <div class="mm-spinner"></div>
+        <h3>البحث عن لاعب…</h3>
+        <div class="mm-timer" id="mmTimer">00:00</div>
+        <button class="mm-cancel" id="mmCancelBtn">إلغاء البحث</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ FULL-SCREEN GAME VIEW ═══════ -->
+  <div id="gameView" class="game-view hidden">
+    <div class="gv-header glass">
+      <button class="gv-back" id="gvExitBtn">← خروج</button>
+      <div class="gv-info">
+        <span id="gvGameType">♟ شطرنج</span>
+        <span id="gvRoomCode" class="gv-code"></span>
+      </div>
+      <div class="gv-voice-controls">
+        <button class="voice-btn" id="micToggleBtn" title="المايك">
+          <span class="vc-icon">🎤</span>
+        </button>
+        <button class="voice-btn" id="muteToggleBtn" title="كتم">
+          <span class="vc-icon">🔊</span>
+        </button>
+        <div class="speaking-indicator" id="speakingIndicator"></div>
+      </div>
+    </div>
+
+    <div class="gv-body">
+      <div class="gv-opponent glass">
+        <div class="gv-player-avatar">👤</div>
+        <div class="gv-player-info">
+          <div class="gv-player-name" id="opponentName">الخصم</div>
+          <div class="gv-player-status">
+            <span class="conn-dot" id="opponentConn"></span>
+            <span id="opponentElo"></span>
+          </div>
+        </div>
+        <div class="gv-timer" id="opponentTimer">10:00</div>
+      </div>
+
+      <div class="gv-board-area">
+        <div id="gameMount" class="game-mount"></div>
+      </div>
+
+      <div class="gv-self glass">
+        <div class="gv-player-avatar" id="selfAvatar">♞</div>
+        <div class="gv-player-info">
+          <div class="gv-player-name" id="selfName">أنت</div>
+          <div class="gv-player-status">
+            <span class="conn-dot online"></span>
+            <span id="selfElo"></span>
+          </div>
+        </div>
+        <div class="gv-timer active" id="selfTimer">10:00</div>
+      </div>
+    </div>
+
+    <div class="gv-sidebar">
+      <div class="gv-turn-indicator glass" id="turnIndicator">
+        <span class="turn-dot"></span>
+        <span id="turnText">دورك</span>
+      </div>
+      <div class="gv-chat glass">
+        <div class="gv-chat-messages" id="gvChatMessages"></div>
+        <div class="gv-chat-input">
+          <input id="gvChatInput" placeholder="رسالة…" />
+          <button id="gvChatSend">↗</button>
+        </div>
+      </div>
+      <div class="gv-movelog glass">
+        <h4>سجل النقلات</h4>
+        <div id="gvMoveLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ MODAL ═══════ -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h2 id="modalTitle"></h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ TOAST ═══════ -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ═══════ Scripts ═══════ -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="sound.js"></script>
+  <script src="voice.js"></script>
+  <script src="games/chess.js"></script>
+  <script src="games/ludo.js"></script>
+  <script src="games/jackaroo.js"></script>
+  <script src="games/warhex.js"></script>
+  <script src="games/connect4.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
